@@ -1,0 +1,7 @@
+condition,system,accuracy,macro_F1,avg_rounds,sec_per_claim,Hit@5 (evidence)
+clean,single pass,0.7737,0.7546,1.0,0.1048,0.9655
+clean,agent,0.708,0.6851,2.1095,0.2072,0.9655
+noisy (social media),single pass,0.708,0.6875,1.0,0.1037,0.9655
+noisy (social media),agent,0.6788,0.6494,2.1533,0.2358,0.9655
+evidence removed (gold = NEI),single pass,0.5547,0.2379,1.0,0.1139,
+evidence removed (gold = NEI),agent,0.7956,0.2954,2.6058,0.274,

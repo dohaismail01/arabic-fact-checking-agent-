@@ -1,0 +1,29 @@
+{
+  "SEED": 42,
+  "MAXLEN": 160,
+  "W_ENS": 0.1,
+  "dense_weight": 0.0,
+  "stance_labels": [
+    "Agree",
+    "Disagree",
+    "Discuss",
+    "Unrelated"
+  ],
+  "tau_rel": 0.7,
+  "tau_margin": 0.4,
+  "tau_suff": 0.9,
+  "min_support": 1,
+  "tau_cw": 0.5,
+  "max_rounds": 3,
+  "k_retrieve": 40,
+  "k_rerank": 15,
+  "encoder_cfg": {
+    "vocab_size": 16000,
+    "d": 256,
+    "layers": 4,
+    "heads": 4,
+    "ff": 1024,
+    "max_len": 256,
+    "drop": 0.1
+  }
+}

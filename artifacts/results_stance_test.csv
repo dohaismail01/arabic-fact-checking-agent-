@@ -1,0 +1,8 @@
+model,accuracy,macro_F1,F1_Agree,F1_Disagree,F1_Discuss,F1_Unrelated
+TF-IDF pair features + LR (baseline),0.822,0.7203,0.7877,0.7368,0.4404,0.9162
+AraMiniBERT: MLM → ANS → AraStance (main),0.7663,0.6627,0.7463,0.7031,0.3433,0.8583
+ablation: claim-only (no evidence),0.5697,0.4599,0.4783,0.4762,0.1633,0.7219
+ablation: no ANS/NLI stage,0.6192,0.5205,0.5666,0.5529,0.2177,0.7449
+ablation: no MLM pre-training,0.6672,0.5374,0.6346,0.5547,0.1905,0.7696
+"LoRA (r=8, α=16 on q,k,v,o) after ANS stage",0.5248,0.4574,0.5312,0.5283,0.1446,0.6254
+Ensemble 0.1·AraMiniBERT + 0.9·TF-IDF (used in pipeline),0.8297,0.7229,0.8045,0.7328,0.434,0.9202

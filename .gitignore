@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# datasets are downloaded with scripts/get_data.sh
+data/raw/
+# raw screen-recording frames (the final video is demo_video/demo_app_recording.mp4)
+demo_video/raw/

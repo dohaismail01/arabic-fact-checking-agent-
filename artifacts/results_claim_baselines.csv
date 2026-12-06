@@ -1,0 +1,5 @@
+system,accuracy,macro_F1
+majority class,0.4088,0.1934
+claim-only TF-IDF + LR (no evidence),0.7372,0.7073
+single-pass RAG pipeline,0.7737,0.7546
+agent,0.708,0.6851
