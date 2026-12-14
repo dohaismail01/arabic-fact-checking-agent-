@@ -10,7 +10,7 @@ summary = {
     "Retrieval MRR, hybrid + reranker": ret_table.loc["hybrid + reranker", "MRR"],
     "Stance macro-F1, AraMiniBERT cross-encoder": stance_table.set_index("model").loc["AraMiniBERT: MLM → ANS → AraStance (main)", "macro_F1"],
     "Stance macro-F1, ensemble verifier (pipeline)": stance_table.macro_F1.iloc[-1],
-    "Verdict macro-F1, clean claims (agent)": e2e_table.query("condition=='clean' and system=='agent'").macro_F1.iloc[0],
+    "Verdict macro-F1, clean claims (single pass → agent)": tuple(e2e_table.query("condition=='clean'").sort_values("system", ascending=False).macro_F1.round(4)),
     "Verdict macro-F1, noisy claims (single pass → agent)": tuple(e2e_table.query("condition=='noisy (social media)'").sort_values("system", ascending=False).macro_F1.round(4)),
     "NEI accuracy when evidence is removed (single pass → agent)": tuple(e2e_table.query("condition=='evidence removed (gold = NEI)'").sort_values("system", ascending=False).accuracy.round(4)),
     "Explanation faithfulness": expl_table.value.iloc[0],
@@ -24,6 +24,8 @@ pd.Series(summary, name="value").to_frame()
 # - **Gold labels are incomplete for retrieval.** Only articles linked to a claim are labelled, so a relevant article retrieved for another claim counts as a miss. Many "unlabelled evidence" errors in Section 7.3 are likely correct retrievals.
 # - **Evidence verdict ≠ truth.** News articles often repeat false claims, so SUPPORTED means "the retrieved news agrees", not "true". A production system should rank fact-check sources above ordinary news and show publication dates. Our date check is a first step.
 # - **Explanations are extractive.** They are faithful by construction but not fluent. The LoRA-tuned LLM explainer (Colab notebook) is the next step and should be checked with the human-review sheet.
+# - **Key terms come from IDF, not from a named-entity recogniser.** The entity check takes the claim's rarest words, which are usually names and places but are sometimes rare spellings or verbs (see the trace in Section 6.1). An Arabic NER model (for example CAMeL Tools) would give cleaner key terms.
+# - **Re-searching rarely changes the verdict on this corpus** (Section 7). BM25 already finds a relevant article in the first search for about 97 % of the claims that have one, so later rounds can add passages but seldom stronger ones. Re-searching should matter more with a larger corpus or live web search, where the first query often misses.
 # - **Web search** is deliberately not used, so the notebook stays reproducible offline. Adding a web-search tool to the agent would be a single extra entry in `tool_retrieve`.
 #
 # ## 12. How to run and file list

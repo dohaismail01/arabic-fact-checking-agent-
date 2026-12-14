@@ -1,12 +1,12 @@
 # %% [markdown]
-# ### 5.3 Verdict model: stance cross-encoder (NLI pre-fine-tuning → claim/evidence fine-tuning)
+# ### 5.6 Verdict model: stance cross-encoder (NLI pre-fine-tuning → claim/evidence fine-tuning)
 #
 # The verifier reads `[CLS] claim [SEP] evidence passage [SEP]` (segment ids 0 and 1, at most 160 WordPiece tokens) and predicts
 # **Agree / Disagree / Discuss / Unrelated**. The stance probabilities serve two roles:
 # - **Reranker:** relevance = 1 − P(Unrelated).
-# - **Verifier:** the Agree / Disagree / Discuss mass of the relevant passages is aggregated into the claim verdict (Section 5.5).
+# - **Verifier:** the Agree / Disagree / Discuss mass of the relevant passages is aggregated into the claim verdict (Section 5.11).
 #
-# In the final pipeline these probabilities come from an ensemble of this cross-encoder and a lexical model (Section 5.3b).
+# In the final pipeline these probabilities come from an ensemble of this cross-encoder and a lexical model (Section 5.8).
 #
 # **Two-stage fine-tuning** (as in our plan): the MLM-pre-trained encoder is first fine-tuned on **ANS** stance pairs (headline vs paraphrase or contradiction; agree / disagree / other), which works like Arabic NLI.
 # It is then fine-tuned on **AraStance** (claim, best evidence passage) pairs. We add one random passage per training claim as an extra *Unrelated* example, because at test time the reranker also sees passages from unrelated topics.
@@ -19,7 +19,7 @@
 # 2. **Claim-only** cross-encoder (evidence removed). This tests whether the model really uses the evidence.
 # 3. Without the ANS (NLI) stage.
 # 4. Without MLM pre-training (random initialisation).
-# 5. **LoRA** instead of full fine-tuning (Section 5.4).
+# 5. **LoRA** instead of full fine-tuning (Section 5.7).
 
 # %%
 S2I = {s: i for i, s in enumerate(STANCES)}
@@ -107,7 +107,7 @@ budget = {"full model (MLM → ANS → AraStance)": main_hist, **{k: v[2] for k,
 display(pd.DataFrame([dict(model=k, **{f"dev macro-F1 after epoch {e['epoch']}": e["dev_score"] for e in h[:3]}) for k, h in budget.items()]).round(4))
 
 # %% [markdown]
-# ### 5.4 LoRA: parameter-efficient fine-tuning (implemented from scratch)
+# ### 5.7 LoRA: parameter-efficient fine-tuning (implemented from scratch)
 # LoRA freezes a pre-trained weight matrix $W$ and learns a low-rank update: $h = Wx + \frac{\alpha}{r} B A x$, with $A \in \mathbb{R}^{r \times d}$ and $B \in \mathbb{R}^{d \times r}$.
 # $B$ starts at zero, so training begins exactly from the pre-trained model.
 # We wrap the **query, key, value and output projections of all 4 attention layers** (rank r = 8, α = 16, dropout 0.05) and train only the adapters plus the classification head.
@@ -124,7 +124,7 @@ cost["adapter size (MB)"] = [os.path.getsize("artifacts/stance_cross_encoder.pt"
 display(cost.round(3))
 
 # %% [markdown]
-# ### 5.3b Ensemble verifier (neural + lexical)
+# ### 5.8 Ensemble verifier (neural + lexical)
 # The TF-IDF pair model is a strong baseline on AraStance. Stance often depends on exact lexical overlap (shared names, numbers, negation words), and a few thousand training pairs are not enough for a small from-scratch Transformer to learn all of it.
 # The two models make different kinds of errors, so we combine them by **late fusion**: $P = w\,P_{\text{AraMiniBERT}} + (1-w)\,P_{\text{TF-IDF}}$.
 # The weight $w$ is chosen by grid search on **dev** macro-F1. The pipeline's reranker and verifier use this ensemble, and the table keeps each model's own score so the contribution of each is visible.

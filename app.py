@@ -45,7 +45,7 @@ def load_system():
         return float(cw(x, s, m).softmax(-1)[0, 1])
 
     agent = FactCheckAgent(retriever, reranker, cw_prob, **{k: cfg[k] for k in
-                           ["max_rounds", "k_retrieve", "k_rerank", "tau_suff", "min_support", "tau_cw", "tau_rel", "tau_margin"]})
+                           ["max_rounds", "k_retrieve", "k_rerank", "tau_suff", "min_support", "tau_cw", "tau_rel", "tau_margin", "tau_cov"]})
     return agent
 
 
@@ -57,7 +57,7 @@ def main():
         agent.max_rounds, agent.tau_suff, agent.mode = int(max_rounds), float(tau_suff), mode
         r = agent.run(text)
         head = f"## {VERDICT_AR.get(r['verdict'], r['verdict'])}\n**{r['verdict']}** · confidence {r['confidence']:.0%} · search rounds: {r['rounds']} · {r['latency']:.1f}s"
-        ev = pd.DataFrame([{k: e[k] for k in ["relevance", "stance", "used", "title", "text", "url"]} for e in r["evidence"]])
+        ev = pd.DataFrame([{k: e.get(k) for k in ["relevance", "entity_coverage", "stance", "used", "title", "text", "url"]} for e in r["evidence"]])
         trace = "\n".join(f"{i + 1}. **{t['step']}** — " + json.dumps({k: v for k, v in t.items() if k != 'step'}, ensure_ascii=False)
                           for i, t in enumerate(r["trace"]))
         return head, r["explanation"], ev, trace

@@ -1,0 +1,7 @@
+verifier,condition,accuracy,macro_F1
+lexical only (w=0),clean,0.8029,0.7989
+lexical only (w=0),evidence removed (gold = NEI),0.7226,0.2797
+ensemble (w=0.1) ← used,clean,0.8248,0.8109
+ensemble (w=0.1) ← used,evidence removed (gold = NEI),0.7445,0.2845
+neural only (w=1),clean,0.635,0.6383
+neural only (w=1),evidence removed (gold = NEI),0.708,0.2764

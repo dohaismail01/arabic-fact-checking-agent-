@@ -1,5 +1,5 @@
 # %% [markdown]
-# ## 2. Datasets
+# ## 3. Datasets
 #
 # | Dataset | What we use it for | Size | Licence / source |
 # |---|---|---|---|
@@ -7,7 +7,7 @@
 # | **ANS** (Khouja, FEVER @ ACL 2020) | (a) Stance pairs (headline vs paraphrased or contradicting headline), used for an **NLI-style pre-fine-tuning stage**; (b) claim sentences, used as check-worthy positives | 3,786 stance pairs, 4,547 claims | github.com/latynt/ans (Apache-2.0) |
 # | **ASTD** (Nabil et al., EMNLP 2015) | **Non-check-worthy negatives**: subjective tweets (POS / NEG / NEUTRAL opinion classes) | 3,315 opinion tweets used | github.com/mahmoudnabil/ASTD (GPL-2.0) |
 #
-# The planned AraFacts corpus is hosted on GitLab, which was not reachable from our build environment. AraStance gives us the same kind of evidence: real fact-checked claims and real news articles.
+# The planned AraFacts corpus is hosted on GitLab, which we could not access. AraStance gives us the same kind of evidence: real fact-checked claims and real news articles.
 #
 # **Claim-level gold verdict.** AraStance labels the stance of each article towards the claim. Following FEVER, we derive an *evidence-based* verdict for each claim:
 # - **REFUTED** if at least one article *Disagrees* and Disagree ≥ Agree,
@@ -18,7 +18,7 @@
 # We also keep the fact-checkers' own veracity label (`true` / `false` / `unknown`, taken from the file name) for an extra analysis.
 
 # %% [markdown]
-# The preprocessing module `afc/text.py` (explained in Section 3) is written first, because the data loader uses it.
+# The preprocessing module `afc/text.py` (explained in Section 4) is written first, because the data loader uses it.
 
 # %% WRITEFILE afc/text.py
 
@@ -49,7 +49,7 @@ display(pd.crosstab(claims.split, claims.verdict, margins=True))
 # - Many claims that fact-checkers rated *false* are still SUPPORTED by news articles, because news outlets often repeat a rumour. This is why the system verifies *against evidence* and shows its sources.
 
 # %% [markdown]
-# ## 3. Preprocessing and text representation
+# ## 4. Preprocessing and text representation
 #
 # **Arabic normalisation** (`afc/text.py`), applied before every model:
 # - remove URLs, @mentions and emojis; keep hashtag words (`#وزارة_الصحة` → `وزارة الصحة`),
@@ -65,7 +65,7 @@ display(pd.crosstab(claims.split, claims.verdict, margins=True))
 # **Chunking:** articles average about 760 words, which is too long for an encoder. We split each article into **120-word windows with a 30-word overlap**.
 # Each passage keeps its article id, title and URL so the explanation can cite it. The raw text is kept for display.
 #
-# (The code for all of this is the `afc/text.py` cell at the start of Section 2.)
+# (The code for all of this is the `afc/text.py` cell at the start of Section 3.)
 
 # %%
 from afc.text import normalize_ar, tokenize, light_stem, chunk_text, split_sentences

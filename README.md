@@ -7,7 +7,7 @@ NLP final project, AASTMT College of AI (Dr. Hany Hanafy, Eng. Belal Sameh), Fal
 | Path | What it is |
 |---|---|
 | `Arabic_Fact_Checking_Agent.ipynb` | **Main submission notebook.** It is documented with Markdown and has all outputs saved. Run it top to bottom. |
-| `colab_upgrade_arabert_qwen_lora.ipynb` | Optional GPU upgrade (AraBERT verifier, BGE-M3 retriever, LoRA-tuned Qwen2.5 explainer). **Written but not executed**, because the build machine had no GPU and no Hugging Face access. |
+| `colab_upgrade_arabert_qwen_lora.ipynb` | Optional GPU upgrade (AraBERT verifier, BGE-M3 retriever, LoRA-tuned Qwen2.5 explainer). Optional future work: it needs a GPU and Hugging Face access, so it is not part of the main results. |
 | `afc/` | The project package. The notebook writes each module with `%%writefile`, so the notebook is the single source of truth. |
 | `app.py` | Gradio web demo (verdict, cited evidence and agent trace). |
 | `scripts/pretrain_mlm.py` | Stage 0: trains the WordPiece tokenizer and MLM-pre-trains AraMiniBERT. The notebook calls the same functions if the checkpoint is missing. |
@@ -34,7 +34,7 @@ python app.py
 
 ## Live-modification cheat sheet (for the discussion)
 - Retrieval mode / k: `agent.mode = "bm25" | "dense" | "hybrid"`, `agent.k_retrieve`, `agent.k_rerank`
-- Agent loop: `agent.max_rounds`, `agent.tau_suff`, `agent.min_support`
+- Agent loop: `agent.max_rounds`, `agent.tau_suff`, `agent.min_support`, `agent.tau_cov` (entity check)
 - Verdict thresholds: `agent.tau_rel`, `agent.tau_margin` (tuned on dev)
 - Check-worthiness gate: `agent.tau_cw`
 - LoRA rank / alpha: `finetune_stance(load_encoder(), lora=(r, alpha))`

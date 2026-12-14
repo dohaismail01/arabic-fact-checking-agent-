@@ -1,7 +1,7 @@
 # %% [markdown]
-# ## 4. Representation learning on our own corpus
+# ## 5. Models and implementation
 #
-# ### 4.1 FastText word embeddings (for the CNN and BiLSTM)
+# ### 5.1 FastText word embeddings (for the CNN and BiLSTM)
 # We train skip-gram FastText vectors (100-d, character 3–5-grams) on all unlabeled text: news articles, tweets and the training claims and headlines.
 # Character n-grams matter for Arabic: clitics (و، ب، ال…) and dialect spellings still get sensible vectors.
 
@@ -25,8 +25,7 @@ for w in ["كورونا", "السعوديه", "الرءيس"]:
     print(w, "->", [x for x, _ in ft.wv.most_similar(w, topn=6)])
 
 # %% [markdown]
-# ## 5. Implementation
-# ### 5.1 Claim detection (check-worthiness)
+# ### 5.2 Claim detection (check-worthiness)
 #
 # **Data decision (open question 1 in our plan).** Fact-checked claims only give positives, so we follow option (a) and take negatives from **subjective opinion tweets** (ASTD POS / NEG / NEUTRAL).
 # - Positives: 910 AraStance claims + 4.5k ANS claim sentences, which are factual news statements.
@@ -36,7 +35,7 @@ for w in ["كورونا", "السعوديه", "الرءيس"]:
 # **Known risk:** the positives are mostly formal MSA headlines and the negatives are tweets, so a model could learn *style* instead of *check-worthiness*.
 # Normalisation removes hashtags, emojis and links, which reduces style cues. We also built a small **hand-written challenge set**: MSA opinions, questions, and claims written in dialect or social-media style. It shows whether the model learned the task or the style.
 #
-# **Models compared:** TF-IDF + logistic regression (baseline) → Kim-CNN → BiLSTM + attention → AraMiniBERT (fine-tuned after MLM pre-training, Section 5.1b).
+# **Models compared:** TF-IDF + logistic regression (baseline) → Kim-CNN → BiLSTM + attention → AraMiniBERT (fine-tuned after MLM pre-training, Section 5.4).
 
 # %%
 cw = build_checkworthy(claims, ans_claim, astd, seed=SEED)

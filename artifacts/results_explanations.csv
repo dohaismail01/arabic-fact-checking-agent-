@@ -1,5 +1,5 @@
 metric,value,n
-faithfulness (quotes found verbatim in evidence),0.9745,274
-citation relevance (gold-labelled citations),0.9357,171
-citation consistency with verdict,0.7664,107
-citations of articles never annotated for the claim,0.3372,87
+faithfulness (quotes found verbatim in evidence),0.984,188
+citation relevance (gold-labelled citations),0.9643,140
+citation consistency with verdict,0.768,125
+citations of articles never annotated for the claim,0.2308,42

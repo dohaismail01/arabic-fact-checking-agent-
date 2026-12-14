@@ -1,18 +1,16 @@
-# Demo video script (about 5 minutes)
+# Demo video
 
-`demo_app_recording.mp4` is a **silent screen recording** of the real Gradio app (`python app.py`), made automatically.
-It shows, in order: an opinion and a question stopped by the gate; a SUPPORTED claim; a REFUTED claim; a noisy social-media claim that triggers re-search; and an invented claim ("NASA discovers a city under the Moon's surface") that ends in NOT ENOUGH INFO after 3 rounds.
-Use it as the B-roll and record your voice-over on top of it, or re-record the screen yourselves following this script.
-Each team member should present one part. Graders mark individual understanding.
+`demo_app_recording.mp4` is a silent screen recording of the Gradio app (`python app.py`) with on-screen English captions, so it can be followed without a voice-over.
 
-| Time | Who | On screen | What to say (suggested) |
-|---|---|---|---|
-| 0:00–0:20 | A | Title slide / notebook Section 1 | Arabic misinformation spreads fast. Manual fact-checking can't keep up, and most "fake news" classifiers give a label without evidence. |
-| 0:20–1:00 | A | Pipeline diagram (notebook Section 1) | Walk through extractor → check-worthiness gate → hybrid retrieval → reranker → sufficiency check → verifier → explainer. Mention that every model was trained by us: AraMiniBERT pre-trained with MLM, CNN / BiLSTM, LoRA. |
-| 1:00–1:40 | C | App: the opinion example | The gate stops non-claims and says why (opinion or question). |
-| 1:40–2:40 | C | App: the Hajj claim (noisy, social-media style) | Point at the trace: noise removed by the extractor, retrieval rounds, sufficiency check, rewrite strategy, verdict and cited sources. |
-| 2:40–3:20 | B | App: a supported or refuted claim | Explain relevance scores, stances and the quoted evidence. Every quote comes verbatim from a retrieved article. |
-| 3:20–4:20 | B + A | Notebook Section 7 tables and figures | Retrieval: BM25 vs dense vs hybrid vs reranker. Stance ablations: claim-only, no NLI, no MLM, LoRA. Agent vs single pass, especially on noisy claims and the evidence-removed NEI test. |
-| 4:20–5:00 | C | Notebook Section 11 | Limitations (no AraBERT here, style bias in check-worthiness negatives, incomplete gold evidence) and the Colab upgrade path. |
+| # | Input | What the video shows |
+|---|---|---|
+| 1 | An opinion ("I think this film is one of the best…") | The check-worthiness gate stops it and gives the reason (opinion cue). No search is run. |
+| 2 | A question | Stopped by the gate, because a question is not a claim. |
+| 3 | A real claim that the news supports | Verdict SUPPORTED, the cited evidence table (relevance, entity coverage, stance) and the agent trace. |
+| 4 | A claim that the news contradicts | Verdict REFUTED with the contradicting passages quoted. |
+| 5 | A noisy social-media post ("يا جماعة بيقولوا ان … 😱😱 انشر") | The extractor strips the noise (visible in the trace), so the post gets the same REFUTED verdict as the clean claim. |
+| 6 | An invented claim ("NASA announces the discovery of a whole city under the Moon's surface") | The agent rewrites its query twice (pseudo-relevance feedback, then rare entities with dense search). No passage mentions the claim's key terms, so it answers NOT ENOUGH INFO instead of guessing. |
 
-Tip: add a new claim live during the discussion with notebook Section 8.1 (`my_claim = ...`).
+To record it again: start `python app.py`, then run `python scripts/record_demo.py` (needs Playwright with Chromium) and convert `demo_video/raw/*.webm` to MP4 with ffmpeg.
+
+During the discussion you can also add a new claim live with notebook Section 8.1 (`my_claim = ...`).

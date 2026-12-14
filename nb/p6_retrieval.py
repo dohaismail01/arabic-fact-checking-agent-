@@ -1,5 +1,5 @@
 # %% [markdown]
-# ### 5.2b Training the dense bi-encoder
+# ### 5.9 Training the dense bi-encoder
 # Positives: (claim, best passage of each *relevant* article) for **training claims only**, plus ANS (headline, rewritten headline) pairs, which share a topic.
 # The other passages in the same batch act as negatives (InfoNCE loss, temperature τ = 0.05). Both towers share one AraMiniBERT encoder (siamese).
 
@@ -62,8 +62,8 @@ retriever.dense_weight = float(tune.sort_values(["MRR", "dense_weight"], ascendi
 print("chosen dense weight:", retriever.dense_weight)
 
 # %% [markdown]
-# ### 5.2c Retrieval evaluation (test claims)
-# "hybrid" uses the dense weight tuned on dev; "hybrid (equal RRF)" is the untuned version. Each method returns its top 100 passages, which are mapped to unique articles. The reranked variants rescore the hybrid top 30, either with the AraMiniBERT cross-encoder alone ("neural reranker") or with the ensemble verifier of Section 5.3b ("reranker", the one used in the pipeline).
+# ### 5.10 Retrieval evaluation (test claims)
+# "hybrid" uses the dense weight tuned on dev; "hybrid (equal RRF)" is the untuned version. Each method returns its top 100 passages, which are mapped to unique articles. The reranked variants rescore the hybrid top 30, either with the AraMiniBERT cross-encoder alone ("neural reranker") or with the ensemble verifier of Section 5.8 ("reranker", the one used in the pipeline).
 
 # %%
 def eval_retrieval(split="test", rerank_top=30):

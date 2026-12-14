@@ -1,5 +1,5 @@
 # %% [markdown]
-# ### 5.1b AraMiniBERT claim detector
+# ### 5.4 AraMiniBERT claim detector
 # We fine-tune the pre-trained encoder: the `[CLS]` vector goes to a linear layer.
 # Settings: AdamW lr 1e-4, 10 % warm-up then linear decay, batch size 32, 3 epochs, class-weighted loss, best epoch chosen on dev macro-F1.
 # This model is the check-worthiness tool the agent uses.
@@ -41,7 +41,7 @@ def checkworthy_prob(text):
 # We report this as a limitation. Better negatives (for example CheckThat! tweets labelled for check-worthiness) would fix it.
 
 # %% [markdown]
-# ### 5.2 Retrieval (RAG): sparse, dense, hybrid
+# ### 5.5 Retrieval (RAG): sparse, dense, hybrid
 #
 # **Corpus:** 22,763 passages from 2,296 Arabic news articles.
 #
@@ -51,7 +51,7 @@ def checkworthy_prob(text):
 # | **LSA** | TF-IDF → 256-d truncated SVD, cosine similarity (classic dense baseline) |
 # | **Bi-encoder** (ours) | AraMiniBERT, mean-pooled and projected to 256-d, L2-normalised; trained with an **in-batch-negatives contrastive loss** (InfoNCE, temperature 0.05) on (claim, evidence passage) pairs from *training* claims plus ANS headline pairs; indexed with **FAISS** |
 # | **Hybrid** | **Reciprocal Rank Fusion**: score(p) = Σ 1/(60 + rank_i(p)) over BM25 and the bi-encoder |
-# | **+ Reranker** | the verifier of Section 5.3 rescores the top 30 by relevance = 1 − P(Unrelated) |
+# | **+ Reranker** | the verifier of Section 5.6 rescores the top 30 by relevance = 1 − P(Unrelated) |
 #
 # **Relevance labels:** an article is relevant to a claim if its gold stance is Agree, Disagree or Discuss. Passages are mapped to articles (duplicates removed) before computing **Recall@k, Hit@k, MRR and nDCG@10** on the **test claims** that have at least one relevant article.
 

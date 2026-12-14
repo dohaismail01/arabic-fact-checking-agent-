@@ -1,6 +1,6 @@
 """Agentic fact-checking: a transparent planner loop (plain Python) over tools
-extractor -> check-worthiness gate -> date check -> retrieve -> rerank -> sufficiency check
--> (rewrite query + re-search)* -> verifier -> explainer. Every step is logged to a trace."""
+extractor -> check-worthiness gate -> retrieve -> rerank -> entity check -> sufficiency check
+-> (rewrite query + re-search)* -> verifier -> date check -> explainer. Every step is logged to a trace."""
 import re
 import time
 from collections import Counter
@@ -46,8 +46,10 @@ def aggregate_verdict(probs, rel, tau_rel=0.5, tau_margin=0.55, top=5):
 
 class FactCheckAgent:
     def __init__(self, retriever, reranker, checkworthy_fn, max_rounds=3, k_retrieve=40, k_rerank=20,
-                 tau_suff=0.6, min_support=2, tau_cw=0.5, tau_rel=0.5, tau_margin=0.55, retrieve_mode="hybrid"):
+                 tau_suff=0.6, min_support=2, tau_cw=0.5, tau_rel=0.5, tau_margin=0.55, tau_cov=0.6, n_key=3,
+                 retrieve_mode="hybrid"):
         self.R, self.rr, self.cw = retriever, reranker, checkworthy_fn
+        self.tau_cov, self.n_key = tau_cov, n_key
         self.max_rounds, self.k_retrieve, self.k_rerank = max_rounds, k_retrieve, k_rerank
         self.tau_suff, self.min_support, self.tau_cw = tau_suff, min_support, tau_cw
         self.tau_rel, self.tau_margin, self.mode = tau_rel, tau_margin, retrieve_mode
@@ -87,12 +89,36 @@ class FactCheckAgent:
             note = f"سنوات الادعاء {sorted(years_claim)} لا تظهر في الأدلة {sorted(years_ev)[:4]}: قد تكون الأدلة قديمة أو تخص حدثا آخر"
         return dict(time_sensitive=bool(hits), expressions=hits[:5], warning=note)
 
+    def key_terms(self, claim):
+        """The n_key rarest (highest-IDF) content words of the claim, stemmed: names, places, numbers, events."""
+        content = [w for w in normalize_ar(claim).split() if w not in STOPWORDS and len(w) > 1]
+        return sorted({light_stem(w) for w in content}, key=lambda s: -self.R.bm25.idf_of(s))[: self.n_key]
+
+    def tool_entity_check(self, claim, passage_text):
+        """Verifier tool: share of the claim's key terms that the passage mentions.
+        A passage can be on the same topic (high relevance) but about a different person or event;
+        then it is not evidence for this claim."""
+        keys = self.key_terms(claim)
+        if not keys:
+            return 1.0
+        found = {light_stem(w) for w in tokenize(passage_text)}
+        return float(np.mean([k in found for k in keys]))
+
     def tool_retrieve(self, query, mode, exclude_docs=None):
         return self.R.search(query, mode=mode, k=self.k_retrieve, exclude_docs=exclude_docs)
 
     def tool_rerank(self, claim, cand):
-        texts = [self.R.P.text[i] for i in cand]
-        order, rel, probs = self.rr.rerank(claim, texts)
+        """Cross-encoder stance probabilities for each candidate; relevance = 1 - P(Unrelated).
+        Scores are cached per (claim, passage), so re-searching or tuning never scores a pair twice."""
+        cache = self.__dict__.setdefault("_cache", {})
+        key = lambda i: (claim, i, getattr(self.rr, "w", None))
+        todo = [i for i in cand if key(i) not in cache]
+        if todo:
+            for i, pr in zip(todo, self.rr.stance_probs(claim, [self.R.P.text[i] for i in todo])):
+                cache[key(i)] = pr
+        probs = np.array([cache[key(i)] for i in cand])
+        rel = 1 - probs[:, self.rr.u]
+        order = np.argsort(-rel)
         return [cand[i] for i in order], rel[order], probs[order]
 
     def tool_rewrite(self, claim, round_no, pool, tried=()):
@@ -137,7 +163,7 @@ class FactCheckAgent:
                             rounds=0, explanation="النص لا يبدو ادعاءً قابلاً للتحقق" + (": " + "، ".join(reasons) if reasons else ""),
                             latency=time.time() - t0)
 
-        pool_idx, pool_rel, pool_probs = [], {}, {}
+        pool_idx, pool_rel, pool_probs, pool_cov = [], {}, {}, {}
         query, mode, rounds, tried = claim, self.mode, 0, set()
         for r in range(self.max_rounds if use_agent else 1):
             rounds = r + 1
@@ -147,38 +173,48 @@ class FactCheckAgent:
             ranked, rel, probs = self.tool_rerank(claim, cand) if cand else ([], np.array([]), np.zeros((0, 4)))
             for i, s, pr in zip(ranked, rel, probs):
                 pool_rel[i], pool_probs[i] = float(s), pr
-            pool_idx = sorted(pool_rel, key=pool_rel.get, reverse=True)
-            n_strong = sum(pool_rel[i] >= self.tau_suff for i in pool_idx[:5])
+                if use_agent:
+                    pool_cov[i] = self.tool_entity_check(claim, self.R.P.text[i])
+            if use_agent:  # verified passages (they mention the claim's key terms) first, then by relevance
+                pool_idx = sorted(pool_rel, key=lambda i: (pool_cov[i] >= self.tau_cov, pool_rel[i]), reverse=True)
+                verified = [i for i in pool_idx if pool_cov[i] >= self.tau_cov]
+            else:
+                pool_idx = sorted(pool_rel, key=pool_rel.get, reverse=True)
+                verified = pool_idx
+            n_strong = sum(pool_rel[i] >= self.tau_suff for i in verified[:5])
             best = pool_rel[pool_idx[0]] if pool_idx else 0.0
             sufficient = n_strong >= self.min_support
             log("retrieve+rerank", round=rounds, query=query, mode=mode, new_candidates=len(cand),
                 best_relevance=round(best, 3), strong_evidence=n_strong, sufficient=sufficient)
+            if use_agent:
+                log("entity_check", key_terms=self.key_terms(claim), verified_passages=len(verified),
+                    best_coverage=round(max(pool_cov.values()), 2) if pool_cov else 0.0)
             if not use_agent or sufficient:
                 break
             if r + 1 < self.max_rounds:
                 query, strategy, mode = self.tool_rewrite(claim, r + 1, pool_idx, tried)
                 log("rewrite", strategy=strategy, new_query=query, mode=mode)
 
-        top = pool_idx[:5]
+        top = (verified if use_agent else pool_idx)[:5]
         probs = np.array([pool_probs[i] for i in top]) if top else np.zeros((0, 4))
         rel = np.array([pool_rel[i] for i in top]) if top else np.zeros(0)
         if len(top):
             verdict, conf, keep, mass = aggregate_verdict(probs, rel, self.tau_rel, self.tau_margin)
         else:
             verdict, conf, keep, mass = "NOT ENOUGH INFO", 0.0, [], {}
-        if use_agent and n_strong < 1 and verdict != "NOT ENOUGH INFO":
-            verdict, conf = "NOT ENOUGH INFO", 1 - conf  # final fallback: no strong evidence -> do not guess
-            log("fallback", reason="no strong evidence after all rounds")
+        if use_agent and not top:  # final fallback: no passage mentions the claim's key terms -> do not guess
+            log("fallback", reason="no retrieved passage mentions the claim's key terms after all rounds")
         log("verify", verdict=verdict, confidence=round(conf, 3), stance_mass={k: round(v, 3) for k, v in mass.items()})
 
         evidence = []
-        for rank, i in enumerate(top):
+        shown = top if top else pool_idx[:5]  # with no verified passage, still show what was found (none is used)
+        for rank, i in enumerate(shown):
             row = self.R.P.iloc[i]
             pr = pool_probs[i]
             evidence.append(dict(pid=row.pid, doc_id=row.doc_id, title=row.title, url=row.url, text=row.text,
                                  relevance=round(pool_rel[i], 3), stance=["Agree", "Disagree", "Discuss", "Unrelated"][int(np.argmax(pr))],
                                  p_agree=round(float(pr[0]), 3), p_disagree=round(float(pr[1]), 3), probs=[float(v) for v in pr],
-                                 used=rank in keep))
+                                 entity_coverage=round(pool_cov[i], 2) if i in pool_cov else None, used=bool(top) and rank in keep))
         dc = self.tool_date_check(claim, [e["text"] for e in evidence[:3]]) if use_agent else None
         if dc:
             log("date_check", **dc)

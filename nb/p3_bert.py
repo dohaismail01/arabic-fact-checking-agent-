@@ -1,5 +1,5 @@
 # %% [markdown]
-# ### 4.2 AraMiniBERT: a Transformer encoder pre-trained with masked language modelling
+# ### 5.3 AraMiniBERT: a Transformer encoder pre-trained with masked language modelling
 #
 # **Architecture** (`afc/nn.py`, written from scratch): token, position and segment embeddings, then **4 Transformer blocks**.
 # Each block has 4-head self-attention (separate `q, k, v, o` projections, which LoRA wraps later), **pre-LayerNorm** residual connections and a GELU feed-forward layer (256 → 1024 → 256).

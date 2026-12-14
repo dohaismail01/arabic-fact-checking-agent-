@@ -14,7 +14,7 @@
 # 2. **retrieves evidence** passages from a corpus of Arabic news articles (BM25 + a dense bi-encoder + hybrid fusion + a cross-encoder reranker; this is the RAG part),
 # 3. predicts the **stance** of each evidence passage towards the claim and aggregates the stances into a verdict: **SUPPORTED / REFUTED / NOT ENOUGH INFO**,
 # 4. writes a **source-cited Arabic explanation**,
-# 5. runs inside an **agent loop** (bonus). A planner checks whether the evidence is sufficient. If it is not, the planner rewrites the query (removes noise, maps dialect to MSA, uses pseudo-relevance feedback, focuses on entities) and searches again. If evidence is still missing, it answers *not enough info* instead of guessing.
+# 5. runs inside an **agent loop** (bonus). A planner checks whether the evidence is sufficient and whether it actually mentions the claim's key names and terms (entity check). If it is not, the planner rewrites the query (removes noise, maps dialect to MSA, uses pseudo-relevance feedback, focuses on entities) and searches again. If evidence is still missing, it answers *not enough info* instead of guessing.
 #
 # ### Advanced NLP techniques used (all implemented and trained by us, no paid API)
 # | Technique (from the course list) | Where it is used |
@@ -24,10 +24,10 @@
 # | **RNN / LSTM** | BiLSTM + attention claim detector |
 # | **Fine-tuning + LoRA** | LoRA is implemented from scratch and compared with full fine-tuning of the verdict model (parameter-efficient fine-tuning) |
 # | **RAG** | Hybrid retrieval (BM25 + dense FAISS index, RRF fusion) + cross-encoder reranking; the verdict and explanation use only the retrieved evidence |
-# | **Agentic AI (bonus)** | Planner loop with tools (extract, check-worthiness gate, retrieve, rerank, sufficiency check, rewrite, date check, verify, explain), multi-step re-search and a full trace |
+# | **Agentic AI (bonus)** | Planner loop with tools (extract, check-worthiness gate, retrieve, rerank, entity check, sufficiency check, rewrite, date check, verify, explain), multi-step re-search and a full trace |
 #
 # ### Why from-scratch models instead of AraBERT/LLMs?
-# Our build environment had **no GPU and no access to the Hugging Face Hub**, so pre-trained checkpoints such as AraBERT, BGE-M3 or Qwen could not be downloaded.
+# We worked on CPU only (no GPU) and without access to the Hugging Face Hub, so pre-trained checkpoints such as AraBERT, BGE-M3 or Qwen were not available to us.
 # We therefore pre-train our own small Transformer on our corpus. This also means every component is trained and evaluated by us and can be explained line by line.
 # The companion notebook `colab_upgrade_arabert_qwen_lora.ipynb` shows how to swap in AraBERT and a LoRA-tuned Qwen explainer on a Colab GPU.
 #
@@ -44,22 +44,24 @@
 #   ▼
 # [4] Reranker ── cross-encoder relevance = 1 − P(Unrelated)
 #   ▼
-# [5] Sufficiency check (agent) ── enough strong evidence? ──no──► rewrite query → back to [3] (max N rounds)
-#   ▼ yes
-# [6] Verifier ── stance per passage (Agree/Disagree/Discuss/Unrelated) → aggregated verdict
+# [5] Entity check (agent) ── does the passage mention the claim's key terms? only these count as verified
 #   ▼
-# [7] Date check + Explainer ── source-cited Arabic justification
+# [6] Sufficiency check (agent) ── enough strong verified evidence? ──no──► rewrite query → back to [3] (max N rounds)
+#   ▼ yes
+# [7] Verifier ── stance per passage (Agree/Disagree/Discuss/Unrelated) → aggregated verdict
+#   ▼
+# [8] Date check + Explainer ── source-cited Arabic justification
 #   ▼
 # Output: verdict + confidence + explanation + sources + agent trace
 # ```
 
 # %% [markdown]
-# ## 0. Environment, seeds and versions
+# ## 2. Environment, seeds and versions
 # All randomness is seeded. Package versions are printed so the run can be reproduced.
 # The code lives in the small `afc/` package. Each module is written to disk by a `%%writefile` cell, in the section that explains it, so the notebook is the single source of truth.
 
 # %%
-import os, sys, json, time, random, warnings, platform
+import os, sys, json, time, random, warnings, platform, itertools
 warnings.filterwarnings("ignore")
 import numpy as np, pandas as pd, torch, sklearn, gensim, faiss, tokenizers
 import matplotlib.pyplot as plt, seaborn as sns

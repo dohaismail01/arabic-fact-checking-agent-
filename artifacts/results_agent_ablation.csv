@@ -1,0 +1,4 @@
+agent_variant,clean: macro-F1,noisy: macro-F1,evidence removed: NEI accuracy
+full agent,0.8109,0.7731,0.7445
+no re-search (1 round),0.8109,0.7731,0.7445
+no entity check (τ_cov = 0),0.7461,0.7284,0.5328
