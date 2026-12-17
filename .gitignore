@@ -6,5 +6,5 @@ data/raw/
 # raw screen-recording frames (the final video is demo_video/demo_app_recording.mp4)
 demo_video/raw/
 
-# helper scripts kept local only
-scripts/
+# notebook build helper kept local only
+scripts/build_notebook.py

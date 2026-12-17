@@ -10,7 +10,6 @@ NLP final project, AASTMT College of AI (Dr. Hany Hanafy, Eng. Belal Sameh), Fal
 | `afc/` | The project package. The notebook writes each module with `%%writefile`, so the notebook is the single source of truth. |
 | `app.py` | Gradio web demo (verdict, cited evidence and agent trace). |
 | `scripts/pretrain_mlm.py` | Stage 0: trains the WordPiece tokenizer and MLM-pre-trains AraMiniBERT. The notebook calls the same functions if the checkpoint is missing. |
-| `scripts/build_notebook.py` | Rebuilds the notebooks from the sources in `nb/`. |
 | `artifacts/` | Trained weights, FAISS index, passages, configuration and result tables. |
 | `figures/` | All plots produced by the notebook. |
 | `data/raw/` | AraStance, ANS and ASTD (public research datasets; see the licence notes in the notebook). **Not stored in the repo**: run `bash scripts/get_data.sh` to download them. |
@@ -30,11 +29,3 @@ AFC_QUICK=1 jupyter nbconvert --to notebook --execute Arabic_Fact_Checking_Agent
 # web demo
 python app.py
 ```
-
-## Live-modification cheat sheet (for the discussion)
-- Retrieval mode / k: `agent.mode = "bm25" | "dense" | "hybrid"`, `agent.k_retrieve`, `agent.k_rerank`
-- Agent loop: `agent.max_rounds`, `agent.tau_suff`, `agent.min_support`, `agent.tau_cov` (entity check)
-- Verdict thresholds: `agent.tau_rel`, `agent.tau_margin` (tuned on dev)
-- Check-worthiness gate: `agent.tau_cw`
-- LoRA rank / alpha: `finetune_stance(load_encoder(), lora=(r, alpha))`
-- New claim: change `my_claim` in Section 8.1 and re-run that cell
