@@ -13,7 +13,7 @@ NLP final project, AASTMT College of AI (Dr. Hany Hanafy, Eng. Belal Sameh), Fal
 | `artifacts/` | Trained weights, FAISS index, passages, configuration and result tables. |
 | `figures/` | All plots produced by the notebook. |
 | `data/raw/` | AraStance, ANS and ASTD (public research datasets; see the licence notes in the notebook). **Not stored in the repo**: run `bash scripts/get_data.sh` to download them. |
-| `demo_video/` | Demo video and its script. |
+| `demo_video/` | Recording of the Gradio demo app (`demo_app_recording.mp4`). |
 
 ## How to run
 
