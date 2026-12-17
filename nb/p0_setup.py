@@ -3,7 +3,7 @@
 #
 # **Course:** Natural Language Processing (Sep 2026), College of Artificial Intelligence, AASTMT
 # **Lecturer:** Dr. Hany Hanafy · **TA:** Eng. Belal Sameh
-# **Team:** Member A (data & classifiers) · Member B (retrieval / RAG) · Member C (agent, explainer & demo). *Fill in names and IDs.*
+# **Team:** Habiba Zaki · Farah Tamer · Doha Ismail
 #
 # ## 1. Objective and problem statement
 # False and misleading claims spread quickly in Arabic news and social media, and manual fact-checking cannot keep up.
@@ -27,9 +27,9 @@
 # | **Agentic AI (bonus)** | Planner loop with tools (extract, check-worthiness gate, retrieve, rerank, entity check, sufficiency check, rewrite, date check, verify, explain), multi-step re-search and a full trace |
 #
 # ### Why from-scratch models instead of AraBERT/LLMs?
-# We worked on CPU only (no GPU) and without access to the Hugging Face Hub, so pre-trained checkpoints such as AraBERT, BGE-M3 or Qwen were not available to us.
-# We therefore pre-train our own small Transformer on our corpus. This also means every component is trained and evaluated by us and can be explained line by line.
-# The companion notebook `colab_upgrade_arabert_qwen_lora.ipynb` shows how to swap in AraBERT and a LoRA-tuned Qwen explainer on a Colab GPU.
+# We chose to train every model ourselves on CPU instead of downloading pre-trained checkpoints such as AraBERT, BGE-M3 or Qwen.
+# Instead, we pre-train our own small Transformer on our corpus. This means every component is trained and evaluated by us and can be explained line by line.
+# Swapping in AraBERT and a LoRA-tuned Qwen explainer on a GPU is future work (Section 11).
 #
 # ### Pipeline
 # ```
